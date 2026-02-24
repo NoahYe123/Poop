@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💩 Poop Tracker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fffbe6 0%, #fde9c9 50%, #ffd6e7 100%);
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating background poops */
+    .bg-poop {
+      position: fixed;
+      font-size: 2rem;
+      opacity: 0.08;
+      animation: floatBg linear infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @keyframes floatBg {
+      from { transform: translateY(110vh) rotate(0deg); }
+      to   { transform: translateY(-10vh) rotate(360deg); }
+    }
+
+    /* Main card */
+    .card {
+      background: white;
+      border-radius: 40px;
+      padding: 40px 50px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 0 0 4px #ffd6a5;
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.4rem;
+      color: #c0693a;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #b07050;
+      margin-bottom: 28px;
+      font-weight: 700;
+    }
+
+    /* Date display */
+    .date-display {
+      font-size: 0.85rem;
+      color: #bbb;
+      margin-bottom: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Poop display area */
+    .poop-stage {
+      position: relative;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .poop-emoji {
+      font-size: 60px;
+      display: inline-block;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+      filter: drop-shadow(0 8px 16px rgba(180,100,40,0.25));
+      user-select: none;
+      animation: idle 3s ease-in-out infinite;
+      line-height: 1;
+    }
+
+    .poop-emoji.dancing {
+      animation: dance 0.85s ease-in-out forwards;
+    }
+
+    @keyframes idle {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    @keyframes dance {
+      0%   { transform: translateY(0)    rotate(0deg); }
+      10%  { transform: translateY(-10px) rotate(-22deg) translateX(-10px); }
+      22%  { transform: translateY(-8px)  rotate(22deg)  translateX(10px); }
+      33%  { transform: translateY(-20px) rotate(-14deg) translateX(-7px); }
+      44%  { transform: translateY(-6px)  rotate(14deg)  translateX(7px); }
+      54%  { transform: translateY(-22px) scaleX(0.88); }
+      64%  { transform: translateY(6px)   scaleX(1.32) scaleY(0.70); }
+      75%  { transform: translateY(-12px) rotate(-10deg); }
+      87%  { transform: translateY(-4px)  rotate(7deg); }
+      100% { transform: translateY(0)    rotate(0deg); }
+    }
+
+    /* Stars burst on click */
+    .star-burst {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.4rem;
+      animation: starPop 0.6s ease-out forwards;
+    }
+
+    @keyframes starPop {
+      0%   { opacity: 1; transform: translate(var(--sx), var(--sy)) scale(0); }
+      50%  { opacity: 1; transform: translate(var(--ex), var(--ey)) scale(1.2); }
+      100% { opacity: 0; transform: translate(var(--ex2), var(--ey2)) scale(0.5); }
+    }
+
+    /* Count display */
+    .count-wrapper {
+      margin: 14px 0 6px;
+    }
+
+    .count-label {
+      font-size: 0.8rem;
+      color: #c09060;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .count-number {
+      font-family: 'Fredoka One', cursive;
+      font-size: 5rem;
+      color: #e07a30;
+      line-height: 1;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .count-number.pop {
+      animation: countPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes countPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.35); color: #ff6b6b; }
+      100% { transform: scale(1); }
+    }
+
+    /* Poop meter dots */
+    .meter {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 20px;
+      min-height: 26px;
+    }
+
+    .meter-dot {
+      font-size: 1.1rem;
+      animation: dotPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    @keyframes dotPop {
+      from { transform: scale(0) rotate(-30deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* Buttons */
+    .btn-poop {
+      background: linear-gradient(135deg, #ff9f4a, #ff6b35);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 48px;
+      font-size: 1.3rem;
+      font-family: 'Fredoka One', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #c05020, 0 8px 20px rgba(255,107,53,0.35);
+      transition: transform 0.1s, box-shadow 0.1s;
+      letter-spacing: 1px;
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-poop:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #c05020, 0 4px 10px rgba(255,107,53,0.25);
+    }
+
+    .btn-poop:hover {
+      background: linear-gradient(135deg, #ffb060, #ff7a45);
+    }
+
+    .btn-reset {
+      background: none;
+      border: 2.5px solid #f0c0a0;
+      border-radius: 50px;
+      padding: 10px 24px;
+      font-size: 0.85rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      color: #c09060;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      width: 100%;
+    }
+
+    .btn-reset:hover {
+      background: #fff0e0;
+      color: #a06030;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 2px dashed #fde0c0;
+      margin: 22px 0;
+    }
+
+    /* Records section */
+    .records-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      color: #c0693a;
+      margin-bottom: 14px;
+    }
+
+    .record-card {
+      background: linear-gradient(135deg, #fff8f0, #fff0e0);
+      border-radius: 20px;
+      padding: 14px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #fde0c0;
+    }
+
+    .record-date {
+      font-size: 0.8rem;
+      color: #b07050;
+      font-weight: 700;
+    }
+
+    .record-count {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      color: #e07a30;
+    }
+
+    .record-trophy {
+      font-size: 1.5rem;
+    }
+
+    .no-records {
+      color: #ddb89a;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px;
+    }
+
+    /* Badge / message */
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ffdd57, #ff9f4a);
+      color: #7a4010;
+      border-radius: 50px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(255,159,74,0.4);
+    }
+
+    /* Celebration overlay */
+    .celebration {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .celebration-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3rem;
+      color: white;
+      text-shadow: 0 0 20px rgba(255,120,0,0.8), 3px 3px 0 #c05010;
+      animation: celebPop 1.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes celebPop {
+      0%   { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+      20%  { opacity: 1; transform: scale(1.2) rotate(5deg); }
+      60%  { opacity: 1; transform: scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: scale(0.8) translateY(-40px); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #ffd6a5; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- Floating background poops -->
+  <div id="bg-poops"></div>
+
+  <div class="card" id="mainCard">
+    <h1>💩 Poop Tracker</h1>
+    <p class="subtitle">Track your daily throne achievements!</p>
+
+    <div class="date-display" id="dateDisplay"></div>
+
+    <div id="badgeArea"></div>
+
+    <!-- Poop emoji that grows -->
+    <div class="poop-stage" id="poopStage">
+      <span class="poop-emoji" id="poopEmoji">💩</span>
+    </div>
+
+    <!-- Count -->
+    <div class="count-wrapper">
+      <div class="count-label">Today's Count</div>
+      <div class="count-number" id="countDisplay">0</div>
+    </div>
+
+    <!-- Meter dots -->
+    <div class="meter" id="meter"></div>
+
+    <!-- Button -->
+    <button class="btn-poop" onclick="addPoop()">💩 I Pooped!</button>
+    <button class="btn-reset" onclick="resetDay()">Reset Today's Count</button>
+
+    <hr class="divider" />
+
+    <!-- Records -->
+    <div class="records-title">🏆 Daily Records</div>
+    <div id="recordsList"></div>
+  </div>
+
+  <!-- Celebration overlay -->
+  <div class="celebration" id="celebration">
+    <div class="celebration-text" id="celebText"></div>
+  </div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────
+  let state = JSON.parse(localStorage.getItem('poopTracker') || 'null') || {
+    today: todayKey(),
+    count: 0,
+    records: []          // [{date, count}]
+  };
+
+  // If it's a new day, archive yesterday and reset
+  if (state.today !== todayKey()) {
+    archiveDay();
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────
+  function todayKey() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function save() {
+    localStorage.setItem('poopTracker', JSON.stringify(state));
+  }
+
+  function archiveDay() {
+    if (state.count > 0) {
+      state.records.push({ date: state.today, count: state.count });
+      // Keep only top 5 records by count, then by recency for ties
+      state.records.sort((a, b) => b.count - a.count || b.date.localeCompare(a.date));
+      state.records = state.records.slice(0, 5);
+    }
+    state.today = todayKey();
+    state.count = 0;
+    save();
+  }
+
+  // ── Add poop ───────────────────────────────────────────────────────────
+  function addPoop() {
+    state.count++;
+    save();
+    render();
+    animatePoop();
+    spawnStars();
+    playPoopSound();
+    checkMilestone();
+  }
+
+  function playPoopSound() {
+    try {
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+
+      // Cartoon "plop" — sine wave that swoops down in pitch
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.18);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.23);
+
+      // Little "squish" layer — short noise burst for texture
+      const buf  = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+      const noise = ctx.createBufferSource();
+      const bpf   = ctx.createBiquadFilter();
+      const ng    = ctx.createGain();
+      bpf.type = 'bandpass';
+      bpf.frequency.value = 400;
+      bpf.Q.value = 0.8;
+      noise.buffer = buf;
+      noise.connect(bpf);
+      bpf.connect(ng);
+      ng.connect(ctx.destination);
+      ng.gain.setValueAtTime(0.06, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      noise.start(now);
+    } catch(e) { /* silently ignore */ }
+  }
+
+  function resetDay() {
+    if (state.count === 0) return;
+    if (!confirm('Reset today\'s count? This cannot be undone!')) return;
+    state.count = 0;
+    save();
+    render();
+  }
+
+  // ── Animations ─────────────────────────────────────────────────────────
+  function animatePoop() {
+    const el = document.getElementById('poopEmoji');
+    el.classList.remove('dancing');
+    void el.offsetWidth;
+    el.classList.add('dancing');
+    setTimeout(() => el.classList.remove('dancing'), 900);
+
+    // Pop the count
+    const cnt = document.getElementById('countDisplay');
+    cnt.classList.remove('pop');
+    void cnt.offsetWidth;
+    cnt.classList.add('pop');
+  }
+
+  function getPoopScale() {
+    // Grows from 1.0 → 2.5 over 20 presses, then caps
+    const scale = 1 + Math.min(state.count, 20) * 0.075;
+    return scale.toFixed(3);
+  }
+
+  function spawnStars() {
+    const stage = document.getElementById('poopStage');
+    const emojis = ['⭐','✨','💫','🌟','🎉','💥'];
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('span');
+      s.className = 'star-burst';
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      const angle = (i / 6) * Math.PI * 2;
+      const dist = 60 + Math.random() * 30;
+      const sx = '0px', sy = '0px';
+      const ex = Math.cos(angle) * dist * 0.5 + 'px';
+      const ey = Math.sin(angle) * dist * 0.5 + 'px';
+      const ex2 = Math.cos(angle) * dist + 'px';
+      const ey2 = Math.sin(angle) * dist + 'px';
+      s.style.setProperty('--sx', sx); s.style.setProperty('--sy', sy);
+      s.style.setProperty('--ex', ex); s.style.setProperty('--ey', ey);
+      s.style.setProperty('--ex2', ex2); s.style.setProperty('--ey2', ey2);
+      s.style.left = (50 + Math.cos(angle) * 10) + '%';
+      s.style.top  = (50 + Math.sin(angle) * 10) + '%';
+      stage.appendChild(s);
+      setTimeout(() => s.remove(), 700);
+    }
+  }
+
+  function checkMilestone() {
+    if (state.count > 0 && state.count % 5 === 0) {
+      playThemeSong();
+    }
+    const msgs = {
+      1:  '🎉 First poop of the day!',
+      5:  '🎵 5 poops! Poop Party!',
+      10: '🎵 10 POOPS! Beast Mode!',
+      15: '🎵 15 poops! On Fire!',
+      20: '🎵 20 POOPS?! Legendary!',
+      25: '🎵 25 poops! Quarter Century!',
+      50: '🎵 50 POOPS! Poop King!',
+    };
+    let msg = msgs[state.count];
+    if (!msg && state.count % 5 === 0) msg = `🎵 ${state.count} POOPS! 🎵`;
+    if (msg) showCelebration(msg);
+  }
+
+  // ── Theme Song ─────────────────────────────────────────────────────────
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+
+  function playNote(ctx, freq, startTime, duration, type = 'square', vol = 0.13) {
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(vol, startTime + 0.01);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration - 0.01);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+  }
+
+  function playThemeSong() {
+    try {
+      const ctx  = getAudioCtx();
+      const now  = ctx.currentTime;
+      // Note frequencies
+      const C4=261.63, D4=293.66, E4=329.63, F4=349.23, G4=392.00;
+      const A4=440.00, B4=493.88, C5=523.25, D5=587.33, E5=659.25, G5=783.99;
+
+      // Pick one of 3 melodies cycling through multiples of 5
+      const mult = (state.count / 5);
+      const songs = [
+        // Melody 1: Happy rising fanfare
+        [[G4,0.09],[A4,0.09],[B4,0.09],[C5,0.09],[D5,0.09],[E5,0.18],[C5,0.18]],
+        // Melody 2: Bouncy riff
+        [[C5,0.07],[E5,0.07],[G5,0.07],[E5,0.07],[C5,0.07],[G4,0.07],[A4,0.07],[C5,0.22]],
+        // Melody 3: Triumphant march
+        [[C4,0.07],[E4,0.07],[G4,0.07],[C5,0.07],[G4,0.07],[E5,0.07],[C5,0.07],[G5,0.22]],
+      ];
+
+      const melody = songs[(mult - 1) % songs.length];
+      let t = 0;
+      melody.forEach(([freq, dur]) => {
+        playNote(ctx, freq, now + t, dur, 'square', 0.12);
+        // Add a quiet harmony a third below for richness
+        playNote(ctx, freq * 0.794, now + t, dur, 'triangle', 0.05);
+        t += dur + 0.015;
+      });
+    } catch(e) { /* AudioContext blocked — silently ignore */ }
+  }
+
+  function showCelebration(msg) {
+    const ct = document.getElementById('celebText');
+    const cel = document.getElementById('celebration');
+    ct.textContent = msg;
+    ct.style.animation = 'none';
+    void ct.offsetWidth;
+    ct.style.animation = 'celebPop 1.5s ease-out forwards';
+  }
+
+  // ── Render ─────────────────────────────────────────────────────────────
+  function render() {
+    // Date
+    document.getElementById('dateDisplay').textContent =
+      new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+    // Count
+    document.getElementById('countDisplay').textContent = state.count;
+
+    // Poop size
+    const emoji = document.getElementById('poopEmoji');
+    emoji.style.fontSize = (60 * getPoopScale()) + 'px';
+
+    // Meter (show up to 20 mini poop dots)
+    const meter = document.getElementById('meter');
+    meter.innerHTML = '';
+    const show = Math.min(state.count, 20);
+    for (let i = 0; i < show; i++) {
+      const d = document.createElement('span');
+      d.className = 'meter-dot';
+      d.textContent = '💩';
+      d.style.animationDelay = (i * 0.04) + 's';
+      d.style.fontSize = '0.9rem';
+      meter.appendChild(d);
+    }
+    if (state.count > 20) {
+      const more = document.createElement('span');
+      more.className = 'meter-dot';
+      more.textContent = '+' + (state.count - 20);
+      more.style.fontSize = '0.8rem';
+      more.style.color = '#c09060';
+      more.style.fontWeight = '900';
+      meter.appendChild(more);
+    }
+
+    // Badge
+    const badgeArea = document.getElementById('badgeArea');
+    const badge = getBadge();
+    badgeArea.innerHTML = badge ? `<div class="badge">${badge}</div>` : '';
+
+    // Records
+    renderRecords();
+  }
+
+  function getBadge() {
+    if (state.count === 0)  return null;
+    if (state.count >= 50)  return '👑 Poop Royalty';
+    if (state.count >= 20)  return '🔥 Unstoppable';
+    if (state.count >= 10)  return '💪 Power Pooper';
+    if (state.count >= 5)   return '⭐ On a Roll';
+    return '💩 Getting Started';
+  }
+
+  function renderRecords() {
+    const list = document.getElementById('recordsList');
+
+    // Build records including today if count > 0
+    let allRecords = [...state.records];
+
+    // Check if today is already in records (it shouldn't be, but just in case)
+    const todayInRecords = allRecords.find(r => r.date === state.today);
+    if (!todayInRecords && state.count > 0) {
+      allRecords.push({ date: state.today, count: state.count, isToday: true });
+      allRecords.sort((a, b) => b.count - a.count || b.date.localeCompare(a.date));
+      allRecords = allRecords.slice(0, 5);
+    }
+
+    if (allRecords.length === 0) {
+      list.innerHTML = '<div class="no-records">No records yet — start pooping! 💩</div>';
+      return;
+    }
+
+    const trophies = ['🥇','🥈','🥉','🏅','🏅'];
+    list.innerHTML = allRecords.map((r, i) => {
+      const label = r.isToday ? 'Today' : formatDate(r.date);
+      return `
+        <div class="record-card">
+          <span class="record-trophy">${trophies[i]}</span>
+          <span class="record-date">${label}</span>
+          <span class="record-count">${r.count} 💩</span>
+        </div>`;
+    }).join('');
+  }
+
+  function formatDate(dateStr) {
+    const d = new Date(dateStr + 'T12:00:00');
+    return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  }
+
+  // ── Background floating poops ──────────────────────────────────────────
+  function spawnBgPoops() {
+    const container = document.getElementById('bg-poops');
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'bg-poop';
+      p.textContent = '💩';
+      p.style.left = (Math.random() * 100) + 'vw';
+      p.style.fontSize = (1.5 + Math.random() * 2) + 'rem';
+      p.style.animationDuration = (8 + Math.random() * 12) + 's';
+      p.style.animationDelay = (-Math.random() * 15) + 's';
+      container.appendChild(p);
+    }
+  }
+
+  // ── Init ───────────────────────────────────────────────────────────────
+  spawnBgPoops();
+  render();
+</script>
+</body>
+</html>
